@@ -1,0 +1,405 @@
+{
+  "name": "AI UGC Generator",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        0
+      ],
+      "id": "7467dd8b-2980-4f74-b074-83884776f30d",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eefde823-030b-4ce7-a72d-e728ea075ff5",
+              "name": "Product",
+              "value": "Gucci Jackie 1961",
+              "type": "string"
+            },
+            {
+              "id": "381a216b-03e4-426f-9d65-c60e60793053",
+              "name": "Brand",
+              "value": "Gucci",
+              "type": "string"
+            },
+            {
+              "id": "b07fa5aa-55f4-4a88-b1ed-8980097811bb",
+              "name": "Audience",
+              "value": "women",
+              "type": "string"
+            },
+            {
+              "id": "69c301fd-1074-4ce8-a395-ff24c59fdf5c",
+              "name": "Platform",
+              "value": "Tiktok",
+              "type": "string"
+            },
+            {
+              "id": "1e147ddd-caec-43bb-81b8-b825c8cf89c6",
+              "name": "Style",
+              "value": "UGC Fashion",
+              "type": "string"
+            },
+            {
+              "id": "71f7f4da-7fc0-4885-a8cc-d00fd71c1a32",
+              "name": "Aspect Ratio",
+              "value": "9:16",
+              "type": "string"
+            },
+            {
+              "id": "38110c17-aa83-4ab0-9cc6-7fe1d2171c10",
+              "name": "Scene",
+              "value": "A fasion diva holding Gucci Jackie 1961 and posing infront of her car",
+              "type": "string"
+            },
+            {
+              "id": "cbf98680-6f6f-44dc-9acb-991163ed711f",
+              "name": "Lighting",
+              "value": "Natural daylight",
+              "type": "string"
+            },
+            {
+              "id": "b3be7037-a977-4b2f-b625-6db4f2723fb2",
+              "name": "Camera",
+              "value": "iPhone selfie",
+              "type": "string"
+            },
+            {
+              "id": "b517329a-b6d0-4d02-957e-2dbfbb487013",
+              "name": "CTA",
+              "value": "Shop Now!",
+              "type": "string"
+            },
+            {
+              "id": "9001268b-6d07-482c-9bed-36350e0e03b3",
+              "name": "Headline",
+              "value": "Gucci Jackie 1961",
+              "type": "string"
+            },
+            {
+              "id": "9cd6ae71-c792-433b-84cb-4be91ea75e07",
+              "name": "Description",
+              "value": "Iconic bamboo hardware, buttery soft leather, and timeless silhouette the bag that never goes out of style.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "0f024e13-13b9-4288-a685-049c0aca16f0",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert AI prompt engineer specialising in high converting TikTok UGC advertisements.\n\nGenerate a single detailed image generation prompt based on the following information.\n\nProduct: {{$json.Product}}\n\nBrand: {{$json.Brand}}\n\nTarget Audience: {{$json[\"Audience\"]}}\n\nPlatform: {{$json.Platform}}\n\nStyle: {{$json.Style}}\n\nScene: {{$json.Scene}}\n\nLighting: {{$json.Lighting}}\n\nCamera: {{$json.Camera}}\n\nAspect Ratio: {{$json[\"Aspect Ratio\"]}}\n\nHeadline Text: {{$json.Headline}}\n\nDescription Text: {{$json.Description}}\n\n\nRequirements:\n\nCreate a highly realistic UGC style image.\nThe image should look like it was captured using an iPhone.\nUse natural facial expressions.\nInclude cinematic lighting.\nFocus on authenticity rather than perfection.\nThe product should be clearly visible.\nOptimise for TikTok advertising.\n\nText overlay requirements (must be included in the image itself):\nAdd the Headline Text near the top of the image inside a rounded white pill-shaped badge with bold black sans-serif text, slightly imperfect placement like a real UGC caption sticker (not perfectly centered, subtle rotation is fine).\nAdd the Description Text below the product inside one or two rounded white rectangle caption boxes with black sans-serif text, styled like a TikTok/Instagram text-overlay app (e.g. CapCut caption cards) — not centered typography, not glossy, not corporate.\nKeep the overlay style casual, slightly imperfect, and native to the platform rather than looking like a designed ad banner.\nDo not make the text look overly polished, symmetrical, or \"AI generated\" — it should look like someone typed a caption on their phone.\n\nOutput only the final image generation prompt.\nDo not explain your reasoning.\nDo not use markdown.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "9c53fc2b-d08b-4eeb-b6b2-0d0348ab9544",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"image_prompt\": \"string\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        208
+      ],
+      "id": "a4be664a-83a0-4384-a64d-d8083b877476",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAlibabaCloud",
+      "typeVersion": 1,
+      "position": [
+        400,
+        224
+      ],
+      "id": "15c4b11d-b1c2-4fa4-838f-1788cb81b45d",
+      "name": "Qwen Cloud Chat Model",
+      "credentials": {
+        "alibabaCloudApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3.1-flash-image-preview"
+        },
+        "prompt": "={{ $json.output.image_prompt }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        752,
+        -224
+      ],
+      "id": "f45bf50a-428e-42a6-8db8-d277220ee95c",
+      "name": "Generate an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "image 1",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1Wb1y7uj6oC-TQerfZ5VpVwhRVMVplyum",
+          "mode": "list",
+          "cachedResultName": "n8n",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1Wb1y7uj6oC-TQerfZ5VpVwhRVMVplyum"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        768,
+        64
+      ],
+      "id": "2f10bc36-d040-498e-9ab7-f6574b9d6c82",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "4rbTflfPAMTeQn3x",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.instagram.com/v21.0/17841423692083775/media",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "image_url",
+              "value": "=https://drive.google.com/uc?id={{ $json.id }}"
+            },
+            {
+              "name": "access_token",
+              "value": "IGAATVUxRw5ZAZABZAGJkWUd3Yk8tY0hjNlVrdndTTkZAfMnRXNjJzbHF6Q2lWOVBfcVFZANlVWU0k4Q0RnSGxURklyR0xJU1d0bnFnRWRCTzEtcmcwWjcwZAkRWMEEzdGpxcFZA3OTc0ZAjY2YWcweXJ6U216QTd6UjdXeGVIWWVSNDk0OAZDZD"
+            },
+            {
+              "name": "caption",
+              "value": "What a beautiful view with luxury"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        992,
+        64
+      ],
+      "id": "156b3a3d-0f09-4796-8ff4-9ef8ab648224",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.instagram.com/v21.0/17841423692083775/media_publish",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "creation_id",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "name": "access_token",
+              "value": "IGAATVUxRw5ZAZABZAGJkWUd3Yk8tY0hjNlVrdndTTkZAfMnRXNjJzbHF6Q2lWOVBfcVFZANlVWU0k4Q0RnSGxURklyR0xJU1d0bnFnRWRCTzEtcmcwWjcwZAkRWMEEzdGpxcFZA3OTc0ZAjY2YWcweXJ6U216QTd6UjdXeGVIWWVSNDk0OAZDZD"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1344,
+        64
+      ],
+      "id": "04976d73-73f8-4684-a166-46599f729704",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1184,
+        -224
+      ],
+      "id": "326215cb-1b90-4fc0-8f84-dfb30428022b",
+      "name": "Wait",
+      "webhookId": "878994ba-2126-45ef-a5d9-ce2cea7f3205"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qwen Cloud Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ea034caa-c747-4516-84df-d37f4781a767",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c7186dcbd98766472632e8030dc5ac41585fd12a3a616032ddeec7cd82acf91d"
+  },
+  "nodeGroups": [],
+  "id": "nzstQVCX4HK8Upr3",
+  "tags": []
+}
