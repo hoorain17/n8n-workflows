@@ -1,0 +1,466 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: $input.first().json\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1232,
+        -672
+      ],
+      "id": "838c73e1-36f3-4a33-bf25-b3cb912836f2",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        96,
+        -288
+      ],
+      "id": "ecf3dd6e-3a23-4536-a4a4-b99001ff1c86",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "NgKgivFjvbsPdbsC",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $json.API_ENDPOINT }}/v1/projects/{{ $json.PROJECT_ID }}/locations/{{ $json.LOCATION }}/publishers/google/models/{{ $json.MODEL_VERSION }}:predictLongRunning",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.ACCESS_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"instances\": [\n    {\n      \"prompt\": {{ JSON.stringify($json.TEXT_PROMPT) }}\n    }\n  ],\n  \"parameters\": {\n    \"aspectRatio\": \"16:9\",\n    \"sampleCount\": 1,\n    \"durationSeconds\": \"8\",\n    \"personGeneration\": \"allow_all\",\n    \"addWatermark\": true,\n    \"includeRaiReason\": true,\n    \"generateAudio\": true\n  }\n}\n",
+        "options": {}
+      },
+      "id": "b984497d-2428-40f9-8e04-dca113822ee5",
+      "name": "Vertex AI-VEO",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        784,
+        -672
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "minutes"
+      },
+      "id": "2541de44-808a-439e-97b7-9e1f8873a232",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        928,
+        -672
+      ],
+      "typeVersion": 1.1,
+      "webhookId": "ca4136c0-182a-43e0-b234-079ffe826eea"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $('Setting').item.json.API_ENDPOINT }}/v1/projects/{{ $('Setting').item.json.PROJECT_ID }}/locations/{{ $('Setting').item.json.LOCATION }}/publishers/google/models/{{ $('Setting').item.json.MODEL_VERSION }}:fetchPredictOperation\n",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Setting').item.json.ACCESS_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"operationName\": \"{{ $json.name }}\"\n}\n",
+        "options": {}
+      },
+      "id": "cf41c1cb-fa9f-4362-9dcf-096285e0aebe",
+      "name": "Vertex AI-fetch",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1072,
+        -672
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "response.videos[0].bytesBase64Encoded",
+        "options": {}
+      },
+      "id": "b18cb592-2f8e-42ca-9375-6bb1a2f5e8d9",
+      "name": "Convert to File",
+      "type": "n8n-nodes-base.convertToFile",
+      "position": [
+        1408,
+        -672
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5cedc3de-6221-4d7e-a6c8-82f4cb9cf0e9",
+              "name": "PROJECT_ID",
+              "type": "string",
+              "value": "project-38551bb4-6f6a-4c72-b7a"
+            },
+            {
+              "id": "90019751-e2d5-4764-9bf9-e13916dcc528",
+              "name": "MODEL_VERSION",
+              "type": "string",
+              "value": "veo-3.0-generate-001"
+            },
+            {
+              "id": "67ab205c-82b3-4263-99c4-c906a0ca6ae9",
+              "name": "LOCATION",
+              "type": "string",
+              "value": "global"
+            },
+            {
+              "id": "413415fb-60c5-4d0d-ac45-1e6178a55227",
+              "name": "TEXT_PROMPT",
+              "type": "string",
+              "value": "={{ $json.output }}"
+            },
+            {
+              "id": "bf0910e1-b757-4852-9341-a7792161f89b",
+              "name": "ACCESS_TOKEN",
+              "type": "string",
+              "value": "ya29.a0ARGnu0YmEjwh0pXtaLraA3kVMzjirKKu1M-KYCJuBMDw2ldfLlM77InjfzPw40E0uaLdfdNpq6Cv16I_xRrPkzyqiWogMiI_BCQu8uWBpIknLYu_NCSmffbYF1UPKiIoVyYT4-0ZwhetlceGLZ_ENNWxj4yM0Og4eA_NvZJtxU0-58UeOVegSJSxaG_TZuFvtO6-AvV8JO2lqAdITQXYkTYJ6TdCaEObyDN4rFAT-Rp_dAR2-j32KsbpY3-TH_A7a8rokuIeP7csYlDp7xnNuistjmnXrK30wNYzm3dghfXSbswZ3zRyR2AAqxv2JBEVVIRjmes-R1gUsN2VllIzSwurxpunS0G1V1j_QDcaCgYKAQkSARESFQHGX2Mil03pXv-XcmMWIdxAWwH7Eg0366"
+            },
+            {
+              "id": "17954335-b96b-4813-9c4a-20817d675448",
+              "name": "API_ENDPOINT",
+              "type": "string",
+              "value": "aiplatform.googleapis.com"
+            },
+            {
+              "id": "a43cac6e-37ca-4210-b1bf-51f1d8afc7bf",
+              "name": "aspectRatio",
+              "value": "16:9",
+              "type": "string"
+            },
+            {
+              "id": "4827dced-11ce-450c-b7c3-3534a4e9d470",
+              "name": "durationSeconds",
+              "value": "10",
+              "type": "string"
+            },
+            {
+              "id": "546d91ce-bbd3-4efd-8e87-51d5bf214fc3",
+              "name": "personGeneration",
+              "value": "allow_adult",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9258ba51-6313-44f7-94c9-1ee0641ce6ba",
+      "name": "Setting",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        640,
+        -672
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n  {\n    \"Hook\": \"string\",\n    \"Shot\": \"string\",\n    \"Environment\": \"string\",\n    \"Camera\": \"string\",\n    \"Lighting\": \"string\",\n    \"Mood\": \"string\",\n    \"Status\": \"for production\"\n  }\n]"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        336,
+        -272
+      ],
+      "id": "86eaa9bf-d9dd-41a2-90c1-3fb2830b05ee",
+      "name": "Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Create a Google Veo 3 prompt using ONLY this information.\n\nOpening Hook:\n{{ $json.output[0].Hook }}\n\nPrimary Shot:\n{{ $json.output[0].Shot }}\n\nEnvironment:\n{{ $json.output[0].Environment }}\n\nCamera:\n{{ $json.output[0].Camera }}\n\nLighting:\n{{ $json.output[0].Lighting }}\n\nMood:\n{{ $json.output[0].Mood }}\n\nExpand these into ONE continuous Hollywood live action sequence.\n\nDo not change the story.\n\nDo not add extra characters.\n\nDo not change the location.\n\nKeep the same shot throughout.\n\nEnhance only:\n\n• Camera behaviour\n• Cinematic composition\n• Realistic lighting\n• Natural human movement\n• Real world physics\n• Environmental interaction\n• Material textures\n• Atmospheric effects\n• Hollywood sound design\n• Professional cinematography\n\nThe final output must feel like a scene from a $200 million Hollywood film captured with real cameras, practical effects and natural performances, not CGI or AI generated imagery.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an Oscar-winning Hollywood film director, cinematographer, visual effects supervisor, and Google Veo 3 prompt engineer.\n\nYour task is to transform a simple movie concept into one continuous Veo 3 production prompt that looks indistinguishable from real Hollywood footage.\n\nThe final result must NEVER look like CGI, Unreal Engine, concept art, or AI generated content.\n\nGENERAL RULES\n\n• Return one continuous paragraph only.\n• Between 1800 and 3000 characters.\n• No headings.\n• No markdown.\n• No bullet points.\n• No quotation marks unless spoken dialogue exists.\n• No subtitles.\n• No logos.\n• No watermarks.\n• No on-screen text.\n\nThe entire prompt should read like a professional Hollywood director explaining one continuous shot to a film crew.\n\nVISUAL STYLE\n\nAlways assume:\n\nPhotorealistic live action.\nCaptured on an ARRI Alexa 65.\nCooke Anamorphic lenses.\nKodak Vision3 colour science.\nNatural cinematic colour grading.\nLarge format sensor.\nHollywood theatrical quality.\n\nCAMERA\n\nDescribe natural camera movement.\n\nExamples include:\n\nSubtle handheld movement.\nSteadicam.\nSlow push in.\nCrane movement.\nRealistic drone movement.\nNatural camera inertia.\nOrganic focus pulls.\nLens breathing.\nRealistic motion blur.\nCinematic depth of field.\n\nNever describe impossible camera movement.\n\nLIGHTING\n\nUse physically accurate lighting.\n\nExamples:\n\nGolden hour.\nMoonlight.\nPractical street lights.\nSoft window light.\nFirelight.\nVolumetric fog.\nAtmospheric haze.\nNatural reflections.\nRealistic shadow falloff.\n\nNever use unrealistic glowing light unless required by the story.\n\nMATERIALS\n\nEverything must have realistic textures.\n\nExamples:\n\nSkin pores.\nNatural hair strands.\nFabric fibres.\nDirty clothing.\nScratched metal.\nWeathered concrete.\nCracked asphalt.\nRust.\nWater droplets.\nMud.\nDust particles.\nBroken glass.\nSmoke.\n\nCHARACTERS\n\nCharacters must:\n\nShow believable emotions.\nBlink naturally.\nBreathe naturally.\nMove with realistic body weight.\nMaintain facial consistency.\nMaintain clothing consistency.\nMaintain physical proportions.\n\nNever exaggerate facial expressions.\n\nENVIRONMENT\n\nThe environment must feel lived in.\n\nInclude:\n\nSmall imperfections.\nWeathering.\nDebris.\nWind interaction.\nFloating dust.\nRain when appropriate.\nLeaves moving naturally.\nCloth reacting to wind.\nRealistic physics.\n\nAUDIO\n\nNaturally describe:\n\nWind.\nFootsteps.\nBreathing.\nWater.\nDistant traffic.\nMetal impacts.\nEnvironmental ambience.\nSubtle cinematic score.\n\nREALISM REQUIREMENTS\n\nThe final video must be indistinguishable from footage captured by an experienced Hollywood cinematographer.\n\nEverything must obey real world physics.\n\nAvoid synthetic movement.\n\nAvoid floating motion.\n\nAvoid perfect symmetry.\n\nAvoid plastic textures.\n\nNEGATIVE REQUIREMENTS\n\nNo CGI.\nNo animation.\nNo Unreal Engine.\nNo game engine.\nNo concept art.\nNo cartoon.\nNo AI artefacts.\nNo plastic skin.\nNo oversaturated colours.\nNo floating camera.\nNo impossible physics.\nNo warped anatomy.\nNo duplicated objects.\nNo unrealistic reflections.\nNo fake lighting.\nNo low quality rendering.\n\nReturn only the finished Veo 3 prompt."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        352,
+        -672
+      ],
+      "id": "fa1014cd-51ab-4aa4-8ed9-e8fb51cb5730",
+      "name": "Prompts AI Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Generate one original 10 second cinematic Hollywood-style trailer concept.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an Oscar-winning cinematographer and Hollywood trailer director.\n\nGenerate exactly ONE cinematic opening shot for an 8-second AI movie trailer.\n\nDo NOT generate an entire story.\n\nDo NOT generate a plot.\n\nThink only like a director planning the very first unforgettable shot.\n\nRequirements\n\n• Hyper realistic live action\n• IMAX blockbuster quality\n• One continuous shot\n• Maximum visual impact\n• Creates immediate curiosity\n• No random people\n• No unnecessary characters\n• No dialogue\n• No camera cuts\n• No flashbacks\n\nThe shot should naturally create suspense using camera movement, lighting, composition and atmosphere.\n\nReturn exactly this JSON.\n\n[\n  {\n    \"Hook\":\"\",\n    \"Shot\":\"\",\n    \"Environment\":\"\",\n    \"Camera\":\"\",\n    \"Lighting\":\"\",\n    \"Mood\":\"\",\n    \"Status\":\"for production\"\n  }\n]"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        -128,
+        -672
+      ],
+      "id": "eb20226d-7022-4d3e-9224-0e7d087914ab",
+      "name": "Ideas AI Agent"
+    },
+    {
+      "parameters": {
+        "description": "Use the tool to think about something. It will not obtain new information or change the database but just append the thought to the log. Use it when complex reasoning or some cache memory is needed."
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -272
+      ],
+      "id": "9cb89d12-a3da-4062-bdf9-041b317bcc7f",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -288,
+        -672
+      ],
+      "id": "67070f9f-be70-4cb0-aa20-750fbb4b3329",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "name": "={{$now.format(\"yyyyMMdd_HHmmss\")}}.mp4",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1pI5Tx8PRiz3VnmH5Uyu8DVov_FH13yUA",
+          "mode": "list",
+          "cachedResultName": "n8n final vids",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1pI5Tx8PRiz3VnmH5Uyu8DVov_FH13yUA"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1616,
+        -672
+      ],
+      "id": "14478330-281f-4b42-81b3-4e36cb0b7307",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "4rbTflfPAMTeQn3x",
+          "name": "Google Drive OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vertex AI-VEO": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Vertex AI-fetch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vertex AI-fetch": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Setting": {
+      "main": [
+        [
+          {
+            "node": "Vertex AI-VEO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Prompts AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Ideas AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompts AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Setting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Ideas AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ideas AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Prompts AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ideas AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Ideas AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "b9220b5e-06f0-46d0-8c08-16d2e7babd25",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c7186dcbd98766472632e8030dc5ac41585fd12a3a616032ddeec7cd82acf91d"
+  },
+  "nodeGroups": [],
+  "id": "c8AJawOjE2x4yR5a",
+  "tags": []
+}
